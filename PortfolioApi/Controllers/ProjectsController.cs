@@ -21,8 +21,10 @@ public class ProjectsController : ControllerBase
         return Ok(projects);
     }
 
+
     [HttpGet("{id:int}")]
-public async Task<IActionResult> GetProjectById(int id)
+    public async Task<IActionResult> GetProjectById(int id)
+
 {
     var project = await _service.GetByIdAsync(id);
 
@@ -33,6 +35,8 @@ public async Task<IActionResult> GetProjectById(int id)
 
     return Ok(project);
 }
+
+
 [HttpPost]
 public async Task<IActionResult> CreateProject(
     [FromBody] ProjectCreateDto dto)
@@ -44,6 +48,8 @@ public async Task<IActionResult> CreateProject(
         new { id = project.Id },
         project);
 }
+
+
 [HttpPut("{id:int}")]
 public async Task<IActionResult> UpdateProject(
     int id, [FromBody] ProjectUpdateDto dto)
@@ -57,6 +63,8 @@ public async Task<IActionResult> UpdateProject(
 
     return NoContent();
 }
+
+
 
 [HttpDelete("{id:int}")]
 public async Task<IActionResult> DeleteProject(int id)

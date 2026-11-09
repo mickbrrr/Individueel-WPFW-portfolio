@@ -8,6 +8,10 @@ namespace PortfolioApi.Services;
 public class ProjectService
 {
     private readonly AppDbContext _context;
+        public ProjectService(AppDbContext context)
+    {
+        _context = context;
+    }
 
 
     public async Task<List<ProjectReadDto>> GetAllAsync()
@@ -106,12 +110,7 @@ public async Task<bool> DeleteAsync(int id)
 }
 
 
-    public ProjectService(AppDbContext context)
-    {
 
-
-        _context = context;
-    }
 }
 
 
