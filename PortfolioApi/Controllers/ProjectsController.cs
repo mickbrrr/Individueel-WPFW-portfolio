@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using PortfolioApi.Services;
 using PortfolioApi.DTOs;
+using Microsoft.AspNetCore.Authorization;
 namespace PortfolioApi.Controllers;
 
 [ApiController]
@@ -36,7 +37,7 @@ public class ProjectsController : ControllerBase
     return Ok(project);
 }
 
-
+[Authorize(Roles = "Editor,Admin")]
 [HttpPost]
 public async Task<IActionResult> CreateProject(
     [FromBody] ProjectCreateDto dto)
@@ -49,7 +50,7 @@ public async Task<IActionResult> CreateProject(
         project);
 }
 
-
+[Authorize(Roles = "Editor,Admin")]
 [HttpPut("{id:int}")]
 public async Task<IActionResult> UpdateProject(
     int id, [FromBody] ProjectUpdateDto dto)
@@ -65,7 +66,7 @@ public async Task<IActionResult> UpdateProject(
 }
 
 
-
+[Authorize(Roles = "Editor,Admin")]
 [HttpDelete("{id:int}")]
 public async Task<IActionResult> DeleteProject(int id)
 {

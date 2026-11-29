@@ -11,3 +11,17 @@
 
 # Local development files
 *.log
+
+
+# Local secrets
+**/secrets.json
+.env
+.env.*
+!.env.example
+
+# Local database files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
