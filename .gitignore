@@ -25,3 +25,7 @@
 *.db-wal
 *.sqlite
 *.sqlite3
+
+# React build and dependencies
+**/node_modules/
+**/dist/

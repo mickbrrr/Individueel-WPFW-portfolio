@@ -11,4 +11,7 @@ public class BlogPostUpdateDto
     public string Inhoud { get; set; } = string.Empty;
 
     public DateTime Publicatiedatum { get; set; }
+
+
+    public bool IsSidebar { get; set; } = false;
 }

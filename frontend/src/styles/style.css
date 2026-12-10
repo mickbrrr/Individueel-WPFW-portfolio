@@ -1,0 +1,106 @@
+
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding-top: 75px;
+    font-family: Arial, sans-serif;
+    background-color: white;
+    color: #222;
+}
+
+
+header {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    
+
+    width: 80%;
+    max-width: 1200px;
+    z-index: 1000;
+
+    background-color: #08265c;
+    color: white;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 40px 30px;
+}
+
+
+.Naam {
+    text-align: left;
+}
+
+.Naam h4 {
+    margin: 0;
+}
+
+/* Navigation */
+.nav-container {
+    text-align: right;
+}
+
+nav {
+    margin: 0;
+}
+
+nav a {
+    color: white;
+}
+
+
+main {
+    width: 80%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 0;
+    background-color: white;
+}
+
+
+footer {
+    width: 80%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+
+    background-color: #08265c;
+    color: white;
+}
+
+
+video {
+    max-width: 100%;
+    height: auto;
+}
+
+
+@media (max-width: 700px) {
+    body {
+        padding-top: 110px;
+    }
+
+    header {
+        width: 95%;
+        flex-direction: column;
+        gap: 10px;
+        padding: 15px;
+    }
+
+    main {
+        width: 95%;
+        padding: 15px 0;
+    }
+
+    footer {
+        width: 95%;
+    }
+}

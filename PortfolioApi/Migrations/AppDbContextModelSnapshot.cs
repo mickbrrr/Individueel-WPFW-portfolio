@@ -232,6 +232,9 @@ namespace PortfolioApi.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsSidebar")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("Publicatiedatum")
                         .HasColumnType("datetime2");
 
@@ -241,7 +244,7 @@ namespace PortfolioApi.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("BlogPosts", (string)null);
+                    b.ToTable("BlogPosts");
                 });
 
             modelBuilder.Entity("PortfolioApi.Models.Project", b =>
@@ -273,7 +276,7 @@ namespace PortfolioApi.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Projects", (string)null);
+                    b.ToTable("Projects");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

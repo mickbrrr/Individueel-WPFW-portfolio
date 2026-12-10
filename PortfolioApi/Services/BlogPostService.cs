@@ -23,7 +23,8 @@ public class BlogPostService
             Id = blogPost.Id,
             Titel = blogPost.Titel,
             Inhoud = blogPost.Inhoud,
-            Publicatiedatum = blogPost.Publicatiedatum
+            Publicatiedatum = blogPost.Publicatiedatum,
+            IsSidebar = blogPost.IsSidebar
         })
         .ToListAsync();
 }
@@ -37,7 +38,8 @@ public async Task<BlogPostReadDto?> GetByIdAsync(int id)
             Id = blogPost.Id,
             Titel = blogPost.Titel,
             Inhoud = blogPost.Inhoud,
-            Publicatiedatum = blogPost.Publicatiedatum
+            Publicatiedatum = blogPost.Publicatiedatum,
+            IsSidebar = blogPost.IsSidebar
         })
         .FirstOrDefaultAsync();
 }
@@ -47,7 +49,8 @@ public async Task<BlogPostReadDto> CreateAsync(BlogPostCreateDto dto)
     {
         Titel = dto.Titel,
         Inhoud = dto.Inhoud,
-        Publicatiedatum = dto.Publicatiedatum
+        Publicatiedatum = dto.Publicatiedatum,
+        IsSidebar = dto.IsSidebar
     };
 
     _context.BlogPosts.Add(blogPost);
@@ -58,7 +61,8 @@ public async Task<BlogPostReadDto> CreateAsync(BlogPostCreateDto dto)
         Id = blogPost.Id,
         Titel = blogPost.Titel,
         Inhoud = blogPost.Inhoud,
-        Publicatiedatum = blogPost.Publicatiedatum
+        Publicatiedatum = blogPost.Publicatiedatum,
+        IsSidebar = blogPost.IsSidebar
     };
 }
 public async Task<bool> UpdateAsync(int id, BlogPostUpdateDto dto)
@@ -73,6 +77,7 @@ public async Task<bool> UpdateAsync(int id, BlogPostUpdateDto dto)
     blogPost.Titel = dto.Titel;
     blogPost.Inhoud = dto.Inhoud;
     blogPost.Publicatiedatum = dto.Publicatiedatum;
+    blogPost.IsSidebar = dto.IsSidebar;
 
     await _context.SaveChangesAsync();
 
