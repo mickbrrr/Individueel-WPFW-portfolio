@@ -1,86 +1,37 @@
+import { apiRequest } from "./apiClient";
+
 export async function getProjects() {
-    const response = await fetch("/api/projects");
-
-    if (!response.ok) {
-        throw new Error("Projecten ophalen mislukt");
-    }
-
-    return await response.json();
+    return await apiRequest("/projects");
 }
+
 export async function getProjectById(id) {
-    const response = await fetch(`/api/projects/${id}`);
+    try {
+        return await apiRequest(`/projects/${id}`);
+    } catch (error) {
+        if (error.status === 404) {
+            return null;
+        }
 
-    if (response.status === 404) {
-        return null;
+        throw error;
     }
-
-    if (!response.ok) {
-        throw new Error("Project ophalen mislukt"); 
-    }
-
-    return await response.json();
 }
+
 export async function createProject(project) {
-    const response = await fetch("/api/projects", {
+    return await apiRequest("/projects", {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        credentials: "include",
-        body: JSON.stringify(project)
+        body: project
     });
-
-    if (response.status === 401) {
-        throw new Error("Je moet eerst inloggen.");
-    }
-
-    if (response.status === 403) {
-        throw new Error("Je hebt onvoldoende rechten.");
-    }
-
-    if (!response.ok) {
-        throw new Error("Project toevoegen mislukt");
-    }
-
-    return await response.json();
 }
+
 export async function updateProject(id, project) {
-    const response = await fetch(`/api/projects/${id}`, {
+    await apiRequest(`/projects/${id}`, {
         method: "PUT",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        credentials: "include",
-        body: JSON.stringify(project)
+        body: project
     });
-
-    if (response.status === 401) {
-        throw new Error("Je moet eerst inloggen.");
-    }
-
-    if (response.status === 403) {
-        throw new Error("Je hebt onvoldoende rechten.");
-    }
-
-    if (!response.ok) {
-        throw new Error("Project wijzigen mislukt");
-    }
 }
+
 export async function deleteProject(id) {
-    const response = await fetch(`/api/projects/${id}`, {
-        method: "DELETE",
-        credentials: "include"
+    await apiRequest(`/projects/${id}`, {
+        method: "DELETE"
     });
-
-    if (response.status === 401) {
-        throw new Error("Je moet eerst inloggen.");
-    }
-
-    if (response.status === 403) {
-        throw new Error("Je hebt onvoldoende rechten.");
-    }
-
-    if (!response.ok) {
-        throw new Error("Project verwijderen mislukt");
-    }
 }

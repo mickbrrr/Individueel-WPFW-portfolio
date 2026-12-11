@@ -1,4 +1,3 @@
-
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Identity;
@@ -97,6 +96,8 @@ public class BlogPostsTests
         using var factory = new CustomWebApplicationFactory();
         using var client = factory.CreateClient();
 
+        await AddCsrfTokenAsync(client);
+
         var response = await client.PostAsJsonAsync(
             "/api/blogposts", NewBlogPost("Test"));
 
@@ -123,6 +124,8 @@ public class BlogPostsTests
         var email = $"test-{Guid.NewGuid()}@example.com";
         var password = "Test123!";
 
+        await AddCsrfTokenAsync(client);
+
         var register = await client.PostAsJsonAsync(
             "/api/Auth/register", new { email, password });
 
@@ -142,11 +145,33 @@ public class BlogPostsTests
             Assert.True(result.Succeeded);
         }
 
+        await AddCsrfTokenAsync(client);
+
         var login = await client.PostAsJsonAsync(
             "/api/Auth/login", new { email, password });
 
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
 
+        await AddCsrfTokenAsync(client);
+
         return client;
     }
+
+    // Helper: Retrieve and attach CSRF token
+    private static async Task AddCsrfTokenAsync(HttpClient client)
+    {
+        var response = await client.GetAsync("/api/security/csrf");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var csrf = await response.Content
+            .ReadFromJsonAsync<CsrfResponse>();
+
+        Assert.NotNull(csrf);
+
+        client.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
+        client.DefaultRequestHeaders.Add("X-CSRF-TOKEN", csrf.Token);
+    }
+
+    private record CsrfResponse(string Token);
 }

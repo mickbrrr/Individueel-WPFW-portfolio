@@ -96,6 +96,7 @@ public class ProjectsTests
     {
         using var factory = new CustomWebApplicationFactory();
         using var client = factory.CreateClient();
+        await AddCsrfTokenAsync(client);
 
         var response = await client.PostAsJsonAsync(
             "/api/projects", NewProject("Test"));
@@ -157,6 +158,7 @@ public class ProjectsTests
         var client = factory.CreateClient();
         var email = $"test-{Guid.NewGuid()}@example.com";
         var password = "Test123!";
+        await AddCsrfTokenAsync(client);
 
         var register = await client.PostAsJsonAsync(
             "/api/Auth/register", new { email, password });
@@ -181,6 +183,27 @@ public class ProjectsTests
 
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
 
+
+        await AddCsrfTokenAsync(client);
+
+
+        
+
         return client;
     }
+    private static async Task AddCsrfTokenAsync(HttpClient client)
+{
+    var response = await client.GetAsync("/api/security/csrf");
+
+    Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+    var csrf = await response.Content.ReadFromJsonAsync<CsrfResponse>();
+
+    Assert.NotNull(csrf);
+
+    client.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
+    client.DefaultRequestHeaders.Add("X-CSRF-TOKEN", csrf.Token);
+}
+
+private record CsrfResponse(string Token);
 }

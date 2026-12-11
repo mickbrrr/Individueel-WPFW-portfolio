@@ -1,4 +1,3 @@
-
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Identity;
@@ -17,6 +16,8 @@ public class AuthTests
         using var client = factory.CreateClient();
 
         var email = $"gast-{Guid.NewGuid()}@example.com";
+
+        await AddCsrfTokenAsync(client);
 
         // Act
         var response = await client.PostAsJsonAsync(
@@ -49,8 +50,14 @@ public class AuthTests
         var email = $"login-{Guid.NewGuid()}@example.com";
         var password = "Test123!";
 
-        await client.PostAsJsonAsync(
+        await AddCsrfTokenAsync(client);
+
+        var register = await client.PostAsJsonAsync(
             "/api/Auth/register", new { email, password });
+
+        Assert.Equal(HttpStatusCode.OK, register.StatusCode);
+
+        await AddCsrfTokenAsync(client);
 
         // Act
         var response = await client.PostAsJsonAsync(
@@ -60,7 +67,26 @@ public class AuthTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(response.Headers.TryGetValues(
             "Set-Cookie", out var cookies));
+
         Assert.Contains(cookies!, c =>
-            c.Contains(".AspNetCore.Identity.Application"));
+            c.StartsWith("Portfolio.Session="));
     }
+
+    // Helper: Retrieve and attach CSRF token
+    private static async Task AddCsrfTokenAsync(HttpClient client)
+    {
+        var response = await client.GetAsync("/api/security/csrf");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var csrf = await response.Content
+            .ReadFromJsonAsync<CsrfResponse>();
+
+        Assert.NotNull(csrf);
+
+        client.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
+        client.DefaultRequestHeaders.Add("X-CSRF-TOKEN", csrf.Token);
+    }
+
+    private record CsrfResponse(string Token);
 }

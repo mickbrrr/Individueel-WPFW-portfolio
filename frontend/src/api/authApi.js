@@ -1,66 +1,33 @@
+import { apiRequest } from "./apiClient";
+
 export async function login(email, password) {
-    const response = await fetch("/api/auth/login", {
+    return await apiRequest("/auth/login", {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        credentials: "include",
-        body: JSON.stringify({ email, password })
+        body: { email, password }
     });
-
-    if (!response.ok) {
-        throw new Error("Inloggen mislukt");
-    }
-
-    return await response.json();
 }
-
 
 export async function register(email, password) {
-    const response = await fetch("/api/auth/register", {
+    return await apiRequest("/auth/register", {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        credentials: "include",
-        body: JSON.stringify({ email, password })
+        body: { email, password }
     });
-
-    if (!response.ok) {
-        throw new Error("Registratie mislukt");
-    }
-
-    return await response.json();
 }
-
 
 export async function logout() {
-    const response = await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "include"
+    return await apiRequest("/auth/logout", {
+        method: "POST"
     });
-
-    if (!response.ok) {
-        throw new Error("Uitloggen mislukt");
-    }
-
-    return await response.json();
 }
 
-
 export async function getCurrentUser() {
-    const response = await fetch("/api/auth/me", {
-        method: "GET",
-        credentials: "include"
-    });
+    try {
+        return await apiRequest("/auth/me");
+    } catch (error) {
+        if (error.status === 401) {
+            return null;
+        }
 
-    if (response.status === 401) {
-        return null;
+        throw error;
     }
-
-    if (!response.ok) {
-        throw new Error("Gebruiker ophalen mislukt");
-    }
-
-    return await response.json();
 }
