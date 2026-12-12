@@ -31,7 +31,14 @@ async function signUp(email, password) {
 }
 
 async function signOut() {
-    await logout();
+    try {
+        await logout();
+    } catch (error) {
+        if (error.status !== 401) {
+            throw error;
+        }
+    }
+
     setUser(null);
 }
 
