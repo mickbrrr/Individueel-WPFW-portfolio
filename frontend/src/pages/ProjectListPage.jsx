@@ -62,7 +62,7 @@ if (error) {
 
    return (
     <section>
-        <h2>Mijn projecten</h2>
+        <h1>Mijn portfolio projecten</h1>
 
         <p>Hier vind je mijn aantal aan werkte projecten.</p>
 
