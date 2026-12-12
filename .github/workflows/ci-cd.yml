@@ -18,10 +18,13 @@ env:
   API_PROJECT: PortfolioApi/PortfolioApi.csproj
   TEST_PROJECT: PortfolioApi.Tests/PortfolioApi.Tests.csproj
   DB_CONTEXT: AppDbContext
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}
 
 jobs:
   verify:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v7
 
@@ -44,27 +47,22 @@ jobs:
 
   publish:
     needs: verify
-    if: vars.ENABLE_AZURE_DEPLOYMENT == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    environment: azure
 
     permissions:
       contents: read
-      id-token: write
+      packages: write
 
     steps:
       - uses: actions/checkout@v7
 
-      - uses: azure/login@v3
+      - name: Aanmelden bij GHCR
+        uses: docker/login-action@v3
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Aanmelden bij ACR
-        env:
-          ACR_NAME: ${{ vars.ACR_NAME }}
-        run: az acr login --name "$ACR_NAME"
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: docker/setup-buildx-action@v4
 
@@ -75,7 +73,7 @@ jobs:
           file: PortfolioApi/Dockerfile
           push: true
           platforms: linux/amd64
-          tags: ${{ vars.ACR_LOGIN_SERVER }}/portfolio-api:${{ github.sha }}
+          tags: ${{ env.IMAGE_PREFIX }}/portfolio-api:${{ github.sha }}
 
       - name: React-image
         uses: docker/build-push-action@v7
@@ -84,10 +82,11 @@ jobs:
           file: frontend/Dockerfile
           push: true
           platforms: linux/amd64
-          tags: ${{ vars.ACR_LOGIN_SERVER }}/portfolio-web:${{ github.sha }}
+          tags: ${{ env.IMAGE_PREFIX }}/portfolio-web:${{ github.sha }}
 
   deploy:
     needs: publish
+    if: vars.ENABLE_AZURE_DEPLOYMENT == 'true'
     runs-on: ubuntu-latest
     environment: azure
 
@@ -99,7 +98,6 @@ jobs:
       RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
       API_APP: ${{ vars.API_APP }}
       WEB_APP: ${{ vars.WEB_APP }}
-      ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER }}
 
     steps:
       - uses: azure/login@v3
@@ -112,22 +110,27 @@ jobs:
         run: |
           az containerapp ingress enable -g "$RESOURCE_GROUP" -n "$API_APP" \
             --type internal --target-port 8080 --transport auto --output none
+
           az containerapp update -g "$RESOURCE_GROUP" -n "$API_APP" \
-            --image "$ACR_LOGIN_SERVER/portfolio-api:$GITHUB_SHA" --output none
+            --image "$IMAGE_PREFIX/portfolio-api:$GITHUB_SHA" --output none
 
       - name: Nieuwe frontend-versie
         run: |
           set -euo pipefail
+
           API_HOST=$(az containerapp show -g "$RESOURCE_GROUP" -n "$API_APP" \
             --query properties.configuration.ingress.fqdn -o tsv)
+
           az containerapp ingress enable -g "$RESOURCE_GROUP" -n "$WEB_APP" \
             --type external --target-port 8080 --transport auto --output none
+
           az containerapp update -g "$RESOURCE_GROUP" -n "$WEB_APP" \
-            --image "$ACR_LOGIN_SERVER/portfolio-web:$GITHUB_SHA" \
+            --image "$IMAGE_PREFIX/portfolio-web:$GITHUB_SHA" \
             --set-env-vars "API_ORIGIN=https://$API_HOST" --output none
 
       - name: URL in de workflow tonen
         run: |
           WEB_HOST=$(az containerapp show -g "$RESOURCE_GROUP" -n "$WEB_APP" \
             --query properties.configuration.ingress.fqdn -o tsv)
+
           printf 'Website: https://%s\n' "$WEB_HOST" >> "$GITHUB_STEP_SUMMARY"
