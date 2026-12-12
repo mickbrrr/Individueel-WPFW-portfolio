@@ -23,29 +23,32 @@ const [editing, setEditing] = useState(false);
 const [message, setMessage] = useState("");
 
 
-    useEffect(() => {
-        let ignore = false;
+   useEffect(() => {
+    const controller = new AbortController();
 
-        setLoading(true);
-setError(null);
-setBlogPost(null);
+    setLoading(true);
+    setError(null);
+    setBlogPost(null);
 
-        getBlogPostById(postId)
-            .then(data => {
-                if (!ignore) setBlogPost(data);
-            })
-            .catch(err => {
-                if (!ignore) setError(err.message);
-            })
-            .finally(() => {
-                if (!ignore) setLoading(false);
-            });
+    getBlogPostById(postId, controller.signal)
+        .then(data => {
+            if (!controller.signal.aborted) {
+                setBlogPost(data);
+            }
+        })
+        .catch(err => {
+            if (!controller.signal.aborted) {
+                setError(err.message);
+            }
+        })
+        .finally(() => {
+            if (!controller.signal.aborted) {
+                setLoading(false);
+            }
+        });
 
-        return () => {
-            ignore = true;
-        };
-    }, [postId]);
-
+    return () => controller.abort();
+}, [postId]);
 
     async function handleUpdate(data) {
     await updateBlogPost(postId, data);

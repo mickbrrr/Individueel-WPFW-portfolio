@@ -14,6 +14,7 @@ public class ProjectCreateDto
     public string Categorie { get; set; } = string.Empty;
 
     [Required]
+    [Url]
     public string GitHubUrl { get; set; } = string.Empty;
 
     public DateTime Datum { get; set; }

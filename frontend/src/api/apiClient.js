@@ -48,13 +48,15 @@ export async function apiRequest(path, { body, ...options } = {}) {
   if (!result.ok) {
     const details = await result.json().catch(() => ({}));
 
+    
     const messages = {
-      400: "Controleer de invoer.",
-      401: "Niet ingelogd.",
-      403: "Onvoldoende rechten.",
-      404: "Niet gevonden.",
-      409: "Dit bestaat al."
-    };
+    400: "Controleer de invoer.",
+    401: "Niet ingelogd.",
+    403: "Onvoldoende rechten.",
+    404: "Niet gevonden.",
+    409: "Dit bestaat al.",
+    502: "De API is tijdelijk niet bereikbaar."
+};
 
     const message = details.message
       ?? messages[result.status]

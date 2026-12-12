@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useId } from "react";
 
 export default function BlogPostForm({blogPost,onSubmit,defaultSidebar = false}) {
+    const formId = useId();
     const [titel, setTitel] = useState(blogPost?.titel ?? "");
     const [inhoud, setInhoud] = useState(blogPost?.inhoud ?? "");
     const [error, setError] = useState(null);
@@ -28,29 +29,26 @@ export default function BlogPostForm({blogPost,onSubmit,defaultSidebar = false})
 
     return (
         <form onSubmit={handleSubmit}>
-            <label htmlFor="titel">Titel</label>
+            <label htmlFor={formId + "-titel"}>Titel</label>
             <input
-                id="titel"
+            id={formId + "-titel"}
                 value={titel}
                 onChange={event => setTitel(event.target.value)}
                 required
             />
 
-            <label htmlFor="inhoud">Inhoud</label>
+            <label htmlFor={formId + "-inhoud"}>Inhoud</label>
             <textarea
-                id="inhoud"
+                id={formId + "-inhoud"}
                 value={inhoud}
                 onChange={event => setInhoud(event.target.value)}
                 required
             />
             {error && <p role="alert">{error}</p>}
 
-            <label htmlFor="isSidebar">
-    Plaatsing
-</label>
-
-<select
-    id="isSidebar"
+            <label htmlFor={formId + "-isSidebar"}>Plaatsing</label>
+            <select 
+            id={formId + "-isSidebar"}
     value={String(isSidebar)}
     onChange={event => setIsSidebar(event.target.value === "true")}
 >

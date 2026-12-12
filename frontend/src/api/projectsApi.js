@@ -4,9 +4,9 @@ export async function getProjects() {
     return await apiRequest("/projects");
 }
 
-export async function getProjectById(id) {
+export async function getProjectById(id, signal) {
     try {
-        return await apiRequest(`/projects/${id}`);
+        return await apiRequest(`/projects/${id}`, { signal });
     } catch (error) {
         if (error.status === 404) {
             return null;

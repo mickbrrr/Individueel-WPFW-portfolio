@@ -4,9 +4,9 @@ export async function getBlogPosts() {
     return await apiRequest("/blogposts");
 }
 
-export async function getBlogPostById(id) {
+export async function getBlogPostById(id, signal) {
     try {
-        return await apiRequest(`/blogposts/${id}`);
+        return await apiRequest(`/blogposts/${id}`, { signal });
     } catch (error) {
         if (error.status === 404) {
             return null;

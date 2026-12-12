@@ -13,7 +13,7 @@ export default function BlogPostListPage() {
     const { canEdit } = useAuth();
     const [showForm, setShowForm] = useState(false);
     const [message, setMessage] = useState("");
-    const [showSidebarForm, setShowSidebarForm] = useState(false);
+    
 
     useEffect(() => {
         getBlogPosts()
@@ -29,7 +29,6 @@ export default function BlogPostListPage() {
         setBlogPosts(data);
 
         setShowForm(false);
-        setShowSidebarForm(false);
         setMessage("Blogbericht succesvol toegevoegd.");
     }
 
@@ -54,9 +53,10 @@ export default function BlogPostListPage() {
 
                 {error && <p role="alert">{error}</p>}
 
-                {!loading && !error && gewoneBlogposts.length === 0 && (
+                {!loading && !error && blogposts.length === 0 && (
                     <p>Geen blogberichten gevonden.</p>
                 )}
+
 
                 {gewoneBlogposts.map(blogpost => (
                     <BlogPostCard
@@ -90,20 +90,7 @@ export default function BlogPostListPage() {
         </div>
     ))}
 
-    {canEdit && (
-        <div className="sidebar-post blog-beheer">
-            <button onClick={() => setShowSidebarForm(!showSidebarForm)}>
-                {showSidebarForm ? "Annuleren" : "Informatie toevoegen"}
-            </button>
-
-            {showSidebarForm && (
-                <BlogPostForm
-                    onSubmit={handleCreate}
-                    defaultSidebar={true}
-                />
-            )}
-        </div>
-    )}
+    
 </aside>
 
         </div>

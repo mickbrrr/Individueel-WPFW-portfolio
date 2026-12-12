@@ -17,26 +17,30 @@ const [editing, setEditing] = useState(false);
 const [message, setMessage] = useState("");
 
 useEffect(() => {
-    let ignore = false;
+    const controller = new AbortController();
 
     setLoading(true);
     setError(null);
     setProject(null);
 
-    getProjectById(projectId)
+    getProjectById(projectId, controller.signal)
         .then(data => {
-            if (!ignore) setProject(data);
+            if (!controller.signal.aborted) {
+                setProject(data);
+            }
         })
         .catch(err => {
-            if (!ignore) setError(err.message);
+            if (!controller.signal.aborted) {
+                setError(err.message);
+            }
         })
         .finally(() => {
-            if (!ignore) setLoading(false);
+            if (!controller.signal.aborted) {
+                setLoading(false);
+            }
         });
 
-    return () => {
-        ignore = true;
-    };
+    return () => controller.abort();
 }, [projectId]);
 
 async function handleUpdate(data) {
